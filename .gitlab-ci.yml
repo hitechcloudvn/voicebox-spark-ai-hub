@@ -1,0 +1,53 @@
+# GitLab CI — Voicebox Spark AI Hub Wrapper
+# --------------------------------------------------------------------------
+# Chỉ phát hành GitLab Release khi có tag v*. Ảnh Docker KHÔNG được build ở
+# đây — ảnh được build bởi GitHub Actions (xem .github/workflows/publish.yml)
+# và đẩy lên ghcr.io/hitechcloudvn/voicebox-spark-ai-hub.
+#
+# GitLab CI — only publishes GitLab Releases on v* tags. The Docker image is
+# NOT built here — it is built by GitHub Actions (see
+# .github/workflows/publish.yml) and pushed to
+# ghcr.io/hitechcloudvn/voicebox-spark-ai-hub.
+# --------------------------------------------------------------------------
+
+stages:
+  - validate
+  - release
+
+# Kiểm tra cấu trúc kho trên mọi nhánh / tag.
+# Repository structure check on every branch / tag.
+validate:
+  stage: validate
+  image: alpine:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH || $CI_COMMIT_TAG
+  script:
+    - echo "Validate / Kiểm tra: voicebox-spark-ai-hub"
+    - test -f Dockerfile
+    - test -f README.md
+    - test -f CHANGELOG.md
+    - test -f docker-compose.yml
+
+# Phát hành GitLab Release từ tag vX.Y.Z với ghi chú trích từ CHANGELOG.md.
+# Publish a GitLab Release from tag vX.Y.Z with notes extracted from CHANGELOG.md.
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:latest
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v/
+  script:
+    - echo "Publishing GitLab release $CI_COMMIT_TAG / Phát hành GitLab release $CI_COMMIT_TAG"
+    - |
+      VERSION="${CI_COMMIT_TAG#v}"
+      awk -v ver="$VERSION" '
+        index($0, "## [" ver "]") == 1 { flag = 1; next }
+        /^## \[/ && flag { exit }
+        flag { print }
+      ' CHANGELOG.md > release_notes.md
+      if [ ! -s release_notes.md ]; then
+        echo "Release ${CI_COMMIT_TAG} — see CHANGELOG.md / Xem CHANGELOG.md" > release_notes.md
+      fi
+  release:
+    tag_name: $CI_COMMIT_TAG
+    name: 'Release $CI_COMMIT_TAG'
+    description: release_notes.md
