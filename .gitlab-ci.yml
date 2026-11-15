@@ -22,7 +22,7 @@ validate:
   rules:
     - if: $CI_COMMIT_BRANCH || $CI_COMMIT_TAG
   script:
-    - echo "Validate / Kiểm tra: voicebox-spark-ai-hub"
+    - 'echo "Validate / Kiểm tra: voicebox-spark-ai-hub"'
     - test -f Dockerfile
     - test -f README.md
     - test -f CHANGELOG.md
