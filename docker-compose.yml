@@ -1,0 +1,23 @@
+# Voicebox Spark AI Hub Wrapper — Docker Compose
+# Khởi động bằng một lệnh / One-command startup: docker compose up -d
+# Tài liệu / Docs: docs/vi/deployment.md · docs/en/deployment.md
+
+services:
+  voicebox:
+    image: ghcr.io/hitechcloudvn/voicebox-spark-ai-hub:latest
+    # build: .  # Bỏ chú thích để build local / Uncomment to build locally
+    container_name: voicebox
+    ports:
+      - "17493:17493"
+    volumes:
+      # Dữ liệu vận hành bền vững / Persistent runtime data
+      - voicebox-data:/data
+      # Model bền vững / Persistent model storage
+      - voicebox-models:/models
+    restart: unless-stopped
+
+volumes:
+  voicebox-data:
+    name: voicebox-data
+  voicebox-models:
+    name: voicebox-models

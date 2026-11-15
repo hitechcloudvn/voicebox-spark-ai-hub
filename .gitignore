@@ -1,6 +1,22 @@
+# OS / Hệ điều hành
 .DS_Store
+Thumbs.db
+
+# Python / Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .venv/
+
+# Editors / Trình soạn thảo
+.idea/
+.vscode/
+*.swp
+
+# Env / Biến môi trường
+.env
+.env.*
+
+# Logs / Nhật ký
+*.log

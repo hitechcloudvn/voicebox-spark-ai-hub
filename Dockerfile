@@ -1,5 +1,20 @@
+# syntax=docker/dockerfile:1.7
+# Voicebox Spark AI Hub Wrapper — https://github.com/hitechcloudvn/voicebox-spark-ai-hub
+# Ảnh Docker đóng gói web app Voicebox cho Spark AI Hub / Docker image packaging
+# the official Voicebox web app for Spark AI Hub.
+# Ảnh được CI/CD build (linux/arm64) — xem .github/workflows/publish.yml.
+# The image is built by CI/CD (linux/arm64) — see .github/workflows/publish.yml.
+
+# ------------------------------------------------------------------
+# Giai đoạn 1: build frontend (Bun + Vite) / Stage 1: frontend build
+# Vá URL máy chủ theo window.location.origin thay vì localhost:17493.
+# Patches the server URL to follow window.location.origin instead of
+# a hardcoded localhost:17493.
+# ------------------------------------------------------------------
 FROM oven/bun:1 AS frontend
 
+# Ghim commit upstream để build tái lập được / Pin the upstream commit
+# for reproducible builds.
 ARG VOICEBOX_REF=75abbb02c3bec49f1aebebc9776ef601f38a43bc
 
 WORKDIR /src
@@ -43,6 +58,10 @@ RUN sed -i '/"tauri"/d; /"landing"/d' package.json && \
     cd web && bunx --bun vite build
 
 
+# ------------------------------------------------------------------
+# Giai đoạn 2: cài đặt backend Python (PyTorch CUDA + TTS) /
+# Stage 2: Python backend (PyTorch CUDA + TTS) installation
+# ------------------------------------------------------------------
 FROM python:3.11-slim AS backend-builder
 
 ARG VOICEBOX_REF=75abbb02c3bec49f1aebebc9776ef601f38a43bc
@@ -72,6 +91,12 @@ RUN pip install --no-cache-dir --upgrade pip "setuptools<81" wheel && \
     pip install --no-cache-dir git+https://github.com/QwenLM/Qwen3-TTS.git
 
 
+# ------------------------------------------------------------------
+# Giai đoạn 3: ảnh runtime — frontend + backend, chạy dưới tài khoản
+# không root "voicebox", cổng 17493, volume /data và /models /
+# Stage 3: runtime image — frontend + backend, non-root "voicebox"
+# user, port 17493, /data and /models volumes
+# ------------------------------------------------------------------
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1
